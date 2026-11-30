@@ -4,7 +4,7 @@
 
 ## Проверка / Validation
 
-<!-- Укажите выполненные проверки и результаты. Для пропущенных или неуспешных проверок — причину. / List checks and results; explain skipped or failing checks. -->
+<!-- Укажите выполненные проверки и результаты. Объясните причину пропуска или ошибки проверки. / List checks and results; explain skipped or failing checks. -->
 
 ## Совместимость / Compatibility
 

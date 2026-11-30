@@ -4,76 +4,31 @@
 
 //! Симметричное восьмибитное квантование
 
-use std::ops::Neg;
-
 use crate::error::QuantizationError;
+use crate::symmetric;
 
 /// Вычисляет общий масштаб симметричного квантования в i8
 pub fn symmetric_scale(values: &[f32]) -> Result<f32, QuantizationError> {
-    // 1. Все обычные конечные веса участвуют в поиске максимального модуля
-    // 2. NaN и бесконечности дают ошибку
-    // 3. Для пустого набора и набора из одних нулей возвращается масштаб 1.0
-    // 4. Успешный результат должен быть конечным и положительным
-
-    let max_abs_value = values
-        .iter()
-        .enumerate()
-        .try_fold(0.0_f32, |max, (index, &value)| {
-            if value.is_finite() {
-                Ok(max.max(value.abs()))
-            } else {
-                Err(QuantizationError::NonFiniteValue { index })
-            }
-        })?;
-
-    // Масштаб (размер шага) = максимальный модуль веса / 127
-    let scale = max_abs_value / f32::from(i8::MAX);
-
-    match (max_abs_value, scale) {
-        (0.0, _) => Ok(1.0),
-        (_, 0.0) => Err(QuantizationError::ScaleUnderflow),
-        (_, scale) => Ok(scale),
-    }
+    // При ненулевом максимуме масштаб (размер шага) = максимальный модуль веса / 127
+    // Для пустого среза и для одних нулей масштаб равен 1.0
+    symmetric::scale(values, i8::MAX)
 }
 
-/// Переводит значение в код i8 с заданным масштабом
+/// Переводит значение в код от -127 до 127 с заданным масштабом
 pub fn quantize(value: f32, scale: f32) -> Result<i8, QuantizationError> {
-    if !(scale.is_finite() && scale > 0.0) {
-        return Err(QuantizationError::InvalidScale);
-    } else if !value.is_finite() {
-        return Err(QuantizationError::NonFiniteInput);
-    }
-
-    // 1. Количество шагов = вес / масштаб
-    // 2. Округляем количество шагов
-    // 3. Ограничиваем код диапазоном от -127 до 127
-    // 4. Переводим округлённый код из f32 в i8
-
-    Ok((value / scale)
-        .round()
-        .clamp(f32::from(i8::MAX).neg(), f32::from(i8::MAX)) as i8)
+    symmetric::quantize(value, scale, i8::MAX)
 }
 
 /// Восстанавливает приближённое значение по коду и масштабу
 pub fn dequantize(code: i8, scale: f32) -> Result<f32, QuantizationError> {
-    if !(scale.is_finite() && scale > 0.0) {
-        return Err(QuantizationError::InvalidScale);
-    }
-
-    // Восстановленный вес = код * масштаб
-    let restored = f32::from(code) * scale;
-
-    // При большом масштабе результат может стать бесконечным
-    if !restored.is_finite() {
-        return Err(QuantizationError::NonFiniteResult);
-    }
-
-    Ok(restored)
+    symmetric::validate_scale(scale)?;
+    symmetric::restore(code, scale)
 }
 
 /// Квантует значения с общим масштабом и возвращает коды вместе с ним
+///
+/// Для пустого среза возвращает пустой вектор и масштаб 1.0
 pub fn quantize_slice(values: &[f32]) -> Result<(Vec<i8>, f32), QuantizationError> {
-    // квантование пустого среза возвращает пустой вектор и масштаб 1.0
     let scale = symmetric_scale(values)?;
 
     let codes = values
@@ -86,18 +41,11 @@ pub fn quantize_slice(values: &[f32]) -> Result<(Vec<i8>, f32), QuantizationErro
 
 /// Восстанавливает значения по кодам и общему масштабу
 pub fn dequantize_slice(codes: &[i8], scale: f32) -> Result<Vec<f32>, QuantizationError> {
-    // восстановление пустого среза возвращает пустой вектор при допустимом масштабе,
-    // а неправильный масштаб всегда даёт InvalidScale
-    if !(scale.is_finite() && scale > 0.0) {
-        return Err(QuantizationError::InvalidScale);
-    } else if codes.is_empty() {
-        return Ok(vec![]);
-    }
+    // Масштаб проверяется даже для пустого среза
+    symmetric::validate_scale(scale)?;
 
-    let values = codes
+    codes
         .iter()
-        .map(|&code| dequantize(code, scale))
-        .collect::<Result<Vec<f32>, QuantizationError>>()?;
-
-    Ok(values)
+        .map(|&code| symmetric::restore(code, scale))
+        .collect()
 }

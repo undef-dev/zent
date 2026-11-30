@@ -94,16 +94,41 @@ impl<'a, T> TensorView<'a, T> {
         self.data.get(self.offset..end)
     }
 
+    /// Выбирает диапазон по оси с положительным шагом и сохраняет число осей
     pub fn slice_axis(&self, axis: usize, range: Range<usize>, step: usize) -> Option<Self> {
         // 1. Проверить ось и границы
-        // 2. Заменить один размер в shape
-        // 3. Вычислить начало и шаг
-        // 4. Собрать TensorView
+        let axis_size = *self.shape.dims().get(axis)?;
+        if step == 0 || range.start > range.end || range.end > axis_size {
+            return None;
+        }
 
-        let _ = step;
-        let _ = range;
-        let _ = axis;
-        todo!()
+        // 2. Заменить один размер в shape
+        // В диапазон 0..3 с шагом 2 попадают координаты 0 и 2
+        let axis_len = range.len().div_ceil(step);
+        let mut dims = self.shape.dims().to_vec();
+        dims[axis] = axis_len;
+        let new_shape = Shape::new(dims).ok()?;
+
+        // 3. Вычислить начало и шаг
+        let mut offset = self.offset;
+        let mut stride = self.strides.as_slice()[axis];
+        if new_shape.numel() > 0 {
+            // Начало диапазона отсчитывается от текущего представления
+            offset = offset.checked_add(range.start.checked_mul(stride)?)?;
+
+            // Расстояние до следующего элемента нужно только при двух и более координатах
+            if axis_len > 1 {
+                stride = stride.checked_mul(step)?;
+            }
+        }
+
+        // 4. Собрать TensorView
+        Some(Self {
+            data: self.data,
+            offset,
+            shape: new_shape,
+            strides: self.strides.with_axis_step(axis, stride),
+        })
     }
 }
 

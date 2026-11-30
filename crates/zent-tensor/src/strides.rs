@@ -54,8 +54,17 @@ impl Strides {
 
         Self { steps }
     }
+
+    /// Возвращает шаги с новым значением для выбранной оси
+    pub(crate) fn with_axis_step(&self, axis: usize, step: usize) -> Self {
+        let mut steps = self.steps.clone();
+        steps[axis] = step;
+
+        Self { steps }
+    }
 }
 
+/// Переполнение при вычислении шага по оси тензора
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StridesError {
     /// Шаг не помещается в `usize`

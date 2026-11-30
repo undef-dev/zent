@@ -21,5 +21,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("column.as_slice() = {:?}", column.as_slice());
     println!("column via get = [{first}, {second}]");
 
+    // Оставляем два последних столбца и выводим выбранные значения построчно
+    println!("columns 1..3:");
+    let columns = view.slice_axis(1, 1..3, 1).ok_or("missing column range")?;
+    for index in 0..2 {
+        let row = columns.select_axis(0, index).ok_or("missing row")?;
+        let values = row.as_slice().ok_or("row is not contiguous")?;
+        println!("{values:?}");
+    }
+
     Ok(())
 }

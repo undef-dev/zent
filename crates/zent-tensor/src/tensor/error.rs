@@ -6,6 +6,7 @@ use crate::{ArithmeticError, Shape, ShapeError, StridesError};
 use std::error::Error;
 use std::fmt;
 
+/// Ошибки при создании тензоров и выполнении операций над ними
 #[derive(Debug, PartialEq, Eq)]
 pub enum TensorError {
     /// Формы тензоров не совпадают

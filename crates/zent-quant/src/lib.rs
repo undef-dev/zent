@@ -5,7 +5,9 @@
 //! Примитивы квантования
 
 mod error;
+pub mod int4;
 pub mod int8;
+mod symmetric;
 
 pub use error::QuantizationError;
 pub use int8::{dequantize, quantize, symmetric_scale};

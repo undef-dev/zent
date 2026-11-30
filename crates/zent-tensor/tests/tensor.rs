@@ -99,6 +99,40 @@ fn as_slice() {
 }
 
 #[test]
+fn slice_axis() {
+    let tensor = Tensor::from_vec(shape(&[2, 3]), vec![1, 2, 3, 4, 5, 6]).unwrap();
+    let view = tensor.view();
+
+    let columns = view.slice_axis(1, 1..3, 1).unwrap();
+    assert_eq!(columns.get(&[0, 0]), Some(&2));
+    assert_eq!(columns.as_slice(), None);
+    let row = columns.slice_axis(0, 1..2, 1).unwrap();
+    assert_eq!(row.as_slice(), Some(&[5, 6][..]));
+
+    let alternate = view.slice_axis(1, 0..3, 2).unwrap();
+    let last = alternate.slice_axis(1, 1..2, 1).unwrap();
+    assert_eq!(last.get(&[1, 0]), Some(&6));
+    assert_eq!(alternate.get(&[0, 2]), None);
+}
+
+#[test]
+fn slice_bounds() {
+    let tensor = Tensor::from_vec(shape(&[2, 3]), vec![1, 2, 3, 4, 5, 6]).unwrap();
+    let view = tensor.view();
+    let end = tensor.shape().dims()[1];
+
+    assert!(view.slice_axis(2, 0..1, 1).is_none());
+    assert!(view.slice_axis(1, 0..end, 0).is_none());
+    assert!(view.slice_axis(1, end..1, 1).is_none());
+    assert!(view.slice_axis(1, 1..4, 1).is_none());
+
+    let empty = view.slice_axis(1, end..end, 1).unwrap();
+    assert_eq!(empty.as_slice(), Some(&[][..]));
+    let single_row = view.slice_axis(0, 1..2, usize::MAX).unwrap();
+    assert_eq!(single_row.as_slice(), Some(&[4, 5, 6][..]));
+}
+
+#[test]
 fn reshape() {
     #[derive(Debug, PartialEq)]
     struct Value(usize);

@@ -18,6 +18,10 @@ pub enum QuantizationError {
     NonFiniteInput,
     /// Результат восстановления не является конечным
     NonFiniteResult,
+    /// Код выходит за пределы знакового четырёхбитного числа
+    InvalidInt4Code { code: i8 },
+    /// Число байтов не соответствует числу четырёхбитных кодов
+    PackedLengthMismatch { expected: usize, actual: usize },
 }
 
 impl Error for QuantizationError {}
@@ -39,6 +43,12 @@ impl fmt::Display for QuantizationError {
             }
             Self::NonFiniteResult => {
                 write!(formatter, "dequantized value is not finite")
+            }
+            Self::InvalidInt4Code { code } => {
+                write!(formatter, "INT4 code {code} is outside -8..=7")
+            }
+            Self::PackedLengthMismatch { expected, actual } => {
+                write!(formatter, "expected {expected} packed bytes, got {actual}")
             }
         }
     }

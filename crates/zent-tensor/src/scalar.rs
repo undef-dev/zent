@@ -87,7 +87,7 @@ pub trait ScalarLn: Sized {
     fn try_ln(self) -> Result<Self, ArithmeticError>;
 }
 
-/// Арифметическая ошибка
+/// Переполнение или деление на ноль при целочисленных вычислениях
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ArithmeticError {
     /// Переполнение

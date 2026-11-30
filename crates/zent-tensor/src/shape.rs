@@ -42,7 +42,7 @@ impl Shape {
     }
 }
 
-/// Ошибки Shape
+/// Переполнение при подсчёте числа элементов по размерам осей
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ShapeError {
     /// Число элементов не помещается в `usize`
