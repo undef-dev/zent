@@ -3,7 +3,7 @@ name = "zent-tensor"
 version = "0.10.0"
 description = "Tensor primitives for the Zent machine learning framework"
 edition = "2024"
-license-file = "../../LICENSE.md"
+license-file.workspace = true
 repository = "https://github.com/undef-dev/zent"
 
 [lib]

@@ -7,3 +7,6 @@ members = [
     "crates/zent-random",
     "crates/zent-tensor", "zent-model-io", "zent-qsim",
 ]
+
+[workspace.package]
+license-file = "LICENSE.md"

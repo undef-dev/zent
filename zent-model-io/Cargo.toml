@@ -2,7 +2,7 @@
 name = "zent-model-io"
 version = "0.1.0"
 edition = "2024"
-license-file = "../../LICENSE.md"
+license-file.workspace = true
 repository = "https://github.com/undef-dev/zent"
 
 [dependencies]

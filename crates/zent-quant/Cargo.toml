@@ -3,7 +3,7 @@ name = "zent-quant"
 version = "0.4.0"
 description = "Quantization primitives for Zent"
 edition = "2024"
-license-file = "../../LICENSE.md"
+license-file.workspace = true
 repository = "https://github.com/undef-dev/zent"
 
 [lib]
@@ -13,4 +13,4 @@ path = "src/lib.rs"
 [dependencies]
 
 [dev-dependencies]
-zent-tensor = { path = "../zent-tensor" }
+zent-tensor = { version = "0.10.0", path = "../zent-tensor" }

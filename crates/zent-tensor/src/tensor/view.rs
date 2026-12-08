@@ -161,6 +161,7 @@ impl<'a, T> TensorView<'a, T> {
     }
 
     pub fn reshape(&self, new_shape: Shape) -> Option<Self> {
+        let _ = new_shape;
         todo!()
     }
 }

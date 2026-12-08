@@ -3,7 +3,7 @@ name = "zent-random"
 version = "0.1.0"
 description = "Reproducible random number sources for Zent"
 edition = "2024"
-license-file = "../../LICENSE.md"
+license-file.workspace = true
 repository = "https://github.com/undef-dev/zent"
 
 [lib]
