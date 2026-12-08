@@ -14,6 +14,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "zent-model-io"
+version = "0.1.0"
+
+[[package]]
+name = "zent-qsim"
+version = "0.1.0"
+
+[[package]]
 name = "zent-quant"
 version = "0.4.0"
 dependencies = [
@@ -26,4 +34,4 @@ version = "0.1.0"
 
 [[package]]
 name = "zent-tensor"
-version = "0.9.0"
+version = "0.10.0"

@@ -96,20 +96,19 @@ impl<'a, T> TensorView<'a, T> {
 
     /// Выбирает диапазон по оси с положительным шагом и сохраняет число осей
     pub fn slice_axis(&self, axis: usize, range: Range<usize>, step: usize) -> Option<Self> {
-        // 1. Проверить ось и границы
+        // Проверка оси и границы
         let axis_size = *self.shape.dims().get(axis)?;
         if step == 0 || range.start > range.end || range.end > axis_size {
             return None;
         }
 
-        // 2. Заменить один размер в shape
         // В диапазон 0..3 с шагом 2 попадают координаты 0 и 2
         let axis_len = range.len().div_ceil(step);
         let mut dims = self.shape.dims().to_vec();
         dims[axis] = axis_len;
         let new_shape = Shape::new(dims).ok()?;
 
-        // 3. Вычислить начало и шаг
+        // Начало и шаг
         let mut offset = self.offset;
         let mut stride = self.strides.as_slice()[axis];
         if new_shape.numel() > 0 {
@@ -122,13 +121,47 @@ impl<'a, T> TensorView<'a, T> {
             }
         }
 
-        // 4. Собрать TensorView
         Some(Self {
             data: self.data,
             offset,
             shape: new_shape,
             strides: self.strides.with_axis_step(axis, stride),
         })
+    }
+
+    /// Возвращает представление с осями в порядке, заданном их исходными номерами
+    pub fn permute_axes(&self, axes: &[usize]) -> Option<Self> {
+        // Каждая исходная ось должна встретиться ровно один раз
+        let rank = self.shape.rank();
+        if axes.len() != rank {
+            return None;
+        }
+
+        let mut seen = vec![false; rank];
+        for &axis in axes {
+            let seen_axis = seen.get_mut(axis)?;
+            if *seen_axis {
+                return None;
+            }
+            *seen_axis = true;
+        }
+
+        // Размер и текущий шаг каждой оси переставляются вместе
+        let dims = axes.iter().map(|&axis| self.shape.dims()[axis]).collect();
+        let shape = Shape::new(dims).ok()?;
+        let strides = self.strides.permuted(axes);
+
+        // Сохраняем буфер и начало текущего представления
+        Some(Self {
+            data: self.data,
+            offset: self.offset,
+            shape,
+            strides,
+        })
+    }
+
+    pub fn reshape(&self, new_shape: Shape) -> Option<Self> {
+        todo!()
     }
 }
 

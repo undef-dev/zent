@@ -62,6 +62,13 @@ impl Strides {
 
         Self { steps }
     }
+
+    /// Переставляет шаги по уже проверенному порядку осей
+    pub(crate) fn permuted(&self, axes: &[usize]) -> Self {
+        let steps = axes.iter().map(|&axis| self.steps[axis]).collect();
+
+        Self { steps }
+    }
 }
 
 /// Переполнение при вычислении шага по оси тензора

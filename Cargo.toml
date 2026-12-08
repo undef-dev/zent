@@ -5,5 +5,5 @@ members = [
     "crates/zent-bigram",
     "crates/zent-quant",
     "crates/zent-random",
-    "crates/zent-tensor",
+    "crates/zent-tensor", "zent-model-io", "zent-qsim",
 ]

@@ -133,6 +133,46 @@ fn slice_bounds() {
 }
 
 #[test]
+fn permute_axes() {
+    let tensor = Tensor::from_vec(shape(&[2, 3]), vec![1, 2, 3, 4, 5, 6]).unwrap();
+    let view = tensor.view();
+
+    let transposed = view.permute_axes(&[1, 0]).unwrap();
+    assert_eq!(transposed.get(&[0, 1]), Some(&4));
+    assert_eq!(transposed.get(&[2, 0]), Some(&3));
+    assert_eq!(transposed.get(&[0, 2]), None);
+    assert_eq!(transposed.as_slice(), None);
+
+    let columns = view.slice_axis(1, 1..3, 1).unwrap();
+    let transposed = columns.permute_axes(&[1, 0]).unwrap();
+    assert!(std::ptr::eq(
+        transposed.get(&[0, 1]).unwrap(),
+        tensor.get(&[1, 1]).unwrap()
+    ));
+}
+
+#[test]
+fn permutation_bounds() {
+    let tensor = make_tensor(&[2, 3, 4]);
+    let view = tensor.view();
+
+    for axes in [&[1][..], &[1, 1, 0], &[0, 3, 1]] {
+        assert!(view.permute_axes(axes).is_none());
+    }
+
+    let permuted = view.permute_axes(&[2, 0, 1]).unwrap();
+    assert_eq!(permuted.get(&[3, 0, 1]), tensor.get(&[0, 1, 3]));
+
+    let scalar = make_tensor(&[]);
+    assert_eq!(scalar.view().permute_axes(&[]).unwrap().get(&[]), Some(&0));
+
+    let empty = make_tensor(&[0, 3]);
+    let permuted = empty.view().permute_axes(&[1, 0]).unwrap();
+    assert!(permuted.select_axis(0, 2).is_some());
+    assert_eq!(permuted.as_slice(), Some(&[][..]));
+}
+
+#[test]
 fn reshape() {
     #[derive(Debug, PartialEq)]
     struct Value(usize);
