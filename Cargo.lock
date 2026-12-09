@@ -34,4 +34,4 @@ version = "0.1.0"
 
 [[package]]
 name = "zent-tensor"
-version = "0.10.0"
+version = "0.11.0"

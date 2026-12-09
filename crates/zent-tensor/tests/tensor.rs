@@ -173,6 +173,34 @@ fn permutation_bounds() {
 }
 
 #[test]
+fn view_reshape() {
+    let tensor = make_tensor(&[2, 3]);
+    let view = tensor.view();
+
+    let flat = view.reshape(shape(&[6])).unwrap();
+    assert_eq!(flat.as_slice(), Some(tensor.as_slice()));
+    assert_eq!(flat.get(&[5]), Some(&5));
+
+    let row = view.select_axis(0, 1).unwrap();
+    let column = row.reshape(shape(&[3, 1])).unwrap();
+    assert!(std::ptr::eq(
+        column.get(&[2, 0]).unwrap(),
+        tensor.get(&[1, 2]).unwrap()
+    ));
+
+    let transposed = view.permute_axes(&[1, 0]).unwrap();
+    assert!(transposed.reshape(shape(&[6])).is_none());
+    assert!(view.reshape(shape(&[5])).is_none());
+
+    let empty = view.slice_axis(0, 1..1, 1).unwrap();
+    assert_eq!(
+        empty.reshape(shape(&[0])).unwrap().as_slice(),
+        Some(&[][..])
+    );
+    assert!(empty.reshape(shape(&[0, usize::MAX, 2])).is_none());
+}
+
+#[test]
 fn reshape() {
     #[derive(Debug, PartialEq)]
     struct Value(usize);

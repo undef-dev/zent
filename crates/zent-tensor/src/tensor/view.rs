@@ -160,9 +160,24 @@ impl<'a, T> TensorView<'a, T> {
         })
     }
 
+    /// Возвращает непрерывное представление с новой формой без копирования элементов
     pub fn reshape(&self, new_shape: Shape) -> Option<Self> {
-        let _ = new_shape;
-        todo!()
+        if self.shape.numel() != new_shape.numel() {
+            return None;
+        }
+
+        // Плотные шаги сохраняют порядок чтения, если элементы лежат подряд
+        self.as_slice()?;
+
+        let strides = Strides::from_shape(&new_shape).ok()?;
+
+        // Сохраняем начало среза в исходном буфере
+        Some(Self {
+            data: self.data,
+            offset: self.offset,
+            shape: new_shape,
+            strides,
+        })
     }
 }
 
