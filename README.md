@@ -37,11 +37,11 @@ cargo run -p zent-bigram -- --train data/corpus.txt --seed 42 --length 100
 
 ## Примеры
 
-- `cargo run -p zent-tensor --example view`\
+- `cargo run -p zent-tensor --example tensor_view`\
   Показывает, как прочитать строку и столбец матрицы без копирования данных
-- `cargo run -p zent-tensor --example matmul`\
+- `cargo run -p zent-tensor --example tensor_matmul`\
   Вычисляет выходы линейного слоя для двух объектов через умножение матриц и прибавление смещения
-- `cargo run -p zent-quant --example linear`\
+- `cargo run -p zent-quant --example quant_linear`\
   Сравнивает выход одного слоя до и после квантования весов в INT8 и INT4
 
 ## Разработка

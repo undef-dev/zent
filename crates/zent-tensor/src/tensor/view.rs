@@ -179,6 +179,31 @@ impl<'a, T> TensorView<'a, T> {
             strides,
         })
     }
+
+    /// Копирует элементы в собственный плотный тензор в порядке обхода
+    pub fn to_tensor(&self) -> Option<Tensor<T>>
+    where
+        T: Clone,
+    {
+        let numel = self.shape.numel();
+        let mut values = Vec::with_capacity(numel);
+        let mut coords = vec![0; self.shape.rank()];
+
+        for _ in 0..numel {
+            values.push(self.get(&coords)?.clone());
+
+            // Последняя ось меняется первой, как в плотном тензоре
+            for (&dim, coord) in self.shape.dims().iter().zip(&mut coords).rev() {
+                *coord += 1;
+                if *coord < dim {
+                    break;
+                }
+                *coord = 0;
+            }
+        }
+
+        Tensor::from_vec(self.shape.clone(), values).ok()
+    }
 }
 
 impl<T> Tensor<T> {

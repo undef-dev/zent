@@ -201,6 +201,26 @@ fn view_reshape() {
 }
 
 #[test]
+fn to_tensor() {
+    let tensor = make_tensor(&[2, 6]);
+    let columns = tensor.view().slice_axis(1, 1..6, 2).unwrap();
+    let transposed = columns.permute_axes(&[1, 0]).unwrap();
+    let dense = transposed.to_tensor().unwrap();
+
+    assert_tensor(&dense, &[3, 2], &[2, 1], &[1, 7, 3, 9, 5, 11]);
+
+    let scalar = make_tensor(&[]).view().to_tensor().unwrap();
+    assert_tensor(&scalar, &[], &[], &[0]);
+
+    let empty = make_tensor(&[0, 3]).view().to_tensor().unwrap();
+    assert_tensor(&empty, &[0, 3], &[3, 1], &[]);
+
+    let wide = make_tensor(&[usize::MAX, 0, 2]);
+    let permuted = wide.view().permute_axes(&[1, 0, 2]).unwrap();
+    assert!(permuted.to_tensor().is_none());
+}
+
+#[test]
 fn reshape() {
     #[derive(Debug, PartialEq)]
     struct Value(usize);
