@@ -19,7 +19,10 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarAdd,
     {
-        self.try_map_assign(|element| element.try_add(value))
+        self.try_map_assign(
+            |element| element.try_add(value),
+            T::ADD_WRITE.with_rhs(value),
+        )
     }
 
     /// Записывает суммы элементов с числом в готовый тензор
@@ -27,7 +30,11 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarAdd,
     {
-        self.try_map_into(output, |element| element.try_add(value))
+        self.try_map_into(
+            output,
+            |element| element.try_add(value),
+            T::ADD_WRITE.with_rhs(value),
+        )
     }
 
     /// Возвращает новый тензор, вычитая число из каждого элемента
@@ -43,7 +50,10 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarSub,
     {
-        self.try_map_assign(|element| element.try_sub(value))
+        self.try_map_assign(
+            |element| element.try_sub(value),
+            T::SUB_WRITE.with_rhs(value),
+        )
     }
 
     /// Записывает разности элементов и числа в готовый тензор
@@ -51,7 +61,11 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarSub,
     {
-        self.try_map_into(output, |element| element.try_sub(value))
+        self.try_map_into(
+            output,
+            |element| element.try_sub(value),
+            T::SUB_WRITE.with_rhs(value),
+        )
     }
 
     /// Возвращает новый тензор, умножая каждый элемент на число
@@ -67,7 +81,10 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarMul,
     {
-        self.try_map_assign(|element| element.try_mul(value))
+        self.try_map_assign(
+            |element| element.try_mul(value),
+            T::MUL_WRITE.with_rhs(value),
+        )
     }
 
     /// Записывает произведения элементов и числа в готовый тензор
@@ -75,7 +92,11 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarMul,
     {
-        self.try_map_into(output, |element| element.try_mul(value))
+        self.try_map_into(
+            output,
+            |element| element.try_mul(value),
+            T::MUL_WRITE.with_rhs(value),
+        )
     }
 
     /// Возвращает новый тензор, деля каждый элемент на число
@@ -91,7 +112,10 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarDiv,
     {
-        self.try_map_assign(|element| element.try_div(value))
+        self.try_map_assign(
+            |element| element.try_div(value),
+            T::DIV_WRITE.with_rhs(value),
+        )
     }
 
     /// Записывает частные элементов и числа в готовый тензор
@@ -99,6 +123,10 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarDiv,
     {
-        self.try_map_into(output, |element| element.try_div(value))
+        self.try_map_into(
+            output,
+            |element| element.try_div(value),
+            T::DIV_WRITE.with_rhs(value),
+        )
     }
 }

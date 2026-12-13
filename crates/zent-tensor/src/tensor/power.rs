@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Denis Plyasunov and other Zent contributors.
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 
-use super::{Tensor, TensorError};
+use super::{Tensor, TensorError, map::Check};
 use crate::ScalarPow;
 
 impl<T: Copy> Tensor<T> {
@@ -24,7 +24,7 @@ impl<T: Copy> Tensor<T> {
         T: ScalarPow<Exponent>,
         Exponent: Copy,
     {
-        self.try_zip_map_assign(exponents, |base, exponent| base.try_pow(exponent))
+        self.try_zip_map_assign(exponents, T::try_pow, T::POW_WRITE, Check::Element)
     }
 
     /// Записывает поэлементные степени в готовый тензор
@@ -37,7 +37,7 @@ impl<T: Copy> Tensor<T> {
         T: ScalarPow<Exponent>,
         Exponent: Copy,
     {
-        self.try_zip_map_into(exponents, output, |base, exponent| base.try_pow(exponent))
+        self.try_zip_map_into(exponents, output, T::try_pow, T::POW_WRITE, Check::Element)
     }
 
     /// Возвращает новый тензор, возводя элементы в одну степень
@@ -55,7 +55,10 @@ impl<T: Copy> Tensor<T> {
         T: ScalarPow<Exponent>,
         Exponent: Copy,
     {
-        self.try_map_assign(|base| base.try_pow(exponent))
+        self.try_map_assign(
+            |base| base.try_pow(exponent),
+            T::POW_WRITE.with_rhs(exponent),
+        )
     }
 
     /// Записывает степени с общим показателем в готовый тензор
@@ -68,6 +71,10 @@ impl<T: Copy> Tensor<T> {
         T: ScalarPow<Exponent>,
         Exponent: Copy,
     {
-        self.try_map_into(output, |base| base.try_pow(exponent))
+        self.try_map_into(
+            output,
+            |base| base.try_pow(exponent),
+            T::POW_WRITE.with_rhs(exponent),
+        )
     }
 }

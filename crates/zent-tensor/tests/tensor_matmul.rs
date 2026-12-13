@@ -14,9 +14,27 @@ fn product() {
     assert_eq!(result.shape().dims(), &[2, 2]);
     assert_eq!(result.as_slice(), &[140, 6, 320, 15]);
 
+    // При обоих обходах большие слагаемые должны сократиться до прибавления малого
+    let left = Tensor::from_vec(
+        Shape::new(vec![2, 3]).unwrap(),
+        vec![1e20_f32, -1e20, 1.0, -1e20, 1e20, -1.0],
+    )
+    .unwrap();
+
+    for cols in [7, 8, 9] {
+        let last_row: Vec<_> = (1..=cols).map(|x| x as f32).collect();
+        let mut right = Tensor::ones(Shape::new(vec![3, cols]).unwrap()).unwrap();
+        right.as_mut_slice()[2 * cols..].copy_from_slice(&last_row);
+
+        let result = left.try_matmul(&right).unwrap();
+        let (first, second) = result.as_slice().split_at(cols);
+        assert_eq!(first, last_row);
+        assert!(second.iter().copied().eq(last_row.iter().map(|x| -x)));
+    }
+
     // Нулевая длина суммы даёт нули, отсутствие строк или столбцов даёт пустой результат
     for (left_dims, right_dims, dims, expected) in [
-        ([2, 0], [0, 3], [2, 3], vec![0; 6]),
+        ([2, 0], [0, 8], [2, 8], vec![0; 16]),
         ([0, 3], [3, 2], [0, 2], vec![]),
         ([2, 3], [3, 0], [2, 0], vec![]),
     ] {
@@ -63,6 +81,20 @@ fn bounds() {
             }
         );
     }
+
+    // В столбце 1 произведение переполняется раньше, но ошибка суммы в столбце 0 левее
+    let left = Tensor::from_vec(Shape::new(vec![2, 2]).unwrap(), vec![0_i8, 0, 100, 2]).unwrap();
+    let mut right = Tensor::zeros(Shape::new(vec![2, 8]).unwrap()).unwrap();
+    right.as_mut_slice()[..2].copy_from_slice(&[1, 2]);
+    right.as_mut_slice()[8] = 50;
+
+    assert_eq!(
+        left.try_matmul(&right).unwrap_err(),
+        TensorError::Arithmetic {
+            index: 8,
+            source: ArithmeticError::Overflow,
+        }
+    );
 
     // Входы пусты, но число элементов результата не помещается в usize
     let left = Tensor::<i32>::zeros(Shape::new(vec![usize::MAX, 0]).unwrap()).unwrap();

@@ -12,7 +12,7 @@ mod tensor;
 
 pub use scalar::{
     ArithmeticError, Scalar, ScalarAbs, ScalarAdd, ScalarDiv, ScalarExp, ScalarLn, ScalarMul,
-    ScalarNeg, ScalarPow, ScalarSqrt, ScalarSub,
+    ScalarNeg, ScalarPow, ScalarSqrt, ScalarSub, ScalarWrite,
 };
 pub use shape::{Shape, ShapeError};
 pub use storage::Storage;

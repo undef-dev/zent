@@ -188,5 +188,5 @@ impl std::fmt::Display for CliArgsError {
 }
 
 #[cfg(test)]
-#[path = "../tests/unit/args.rs"]
+#[path = "../tests/unit/bigram_args.rs"]
 mod tests;

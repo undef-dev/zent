@@ -27,7 +27,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarAbs,
     {
-        self.try_map_assign(ScalarAbs::try_abs)
+        self.try_map_assign(ScalarAbs::try_abs, T::ABS_WRITE)
     }
 
     /// Записывает модули элементов в готовый тензор
@@ -35,7 +35,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarAbs,
     {
-        self.try_map_into(output, ScalarAbs::try_abs)
+        self.try_map_into(output, ScalarAbs::try_abs, T::ABS_WRITE)
     }
 
     /// Возвращает новый тензор с квадратными корнями элементов
@@ -51,7 +51,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarSqrt,
     {
-        self.try_map_assign(ScalarSqrt::try_sqrt)
+        self.try_map_assign(ScalarSqrt::try_sqrt, T::SQRT_WRITE)
     }
 
     /// Записывает квадратные корни элементов в готовый тензор
@@ -59,7 +59,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarSqrt,
     {
-        self.try_map_into(output, ScalarSqrt::try_sqrt)
+        self.try_map_into(output, ScalarSqrt::try_sqrt, T::SQRT_WRITE)
     }
 
     /// Возвращает новый тензор с экспонентами элементов
@@ -75,7 +75,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarExp,
     {
-        self.try_map_assign(ScalarExp::try_exp)
+        self.try_map_assign(ScalarExp::try_exp, T::EXP_WRITE)
     }
 
     /// Записывает экспоненты элементов в готовый тензор
@@ -83,7 +83,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarExp,
     {
-        self.try_map_into(output, ScalarExp::try_exp)
+        self.try_map_into(output, ScalarExp::try_exp, T::EXP_WRITE)
     }
 
     /// Возвращает новый тензор с натуральными логарифмами элементов
@@ -99,7 +99,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarLn,
     {
-        self.try_map_assign(ScalarLn::try_ln)
+        self.try_map_assign(ScalarLn::try_ln, T::LN_WRITE)
     }
 
     /// Записывает натуральные логарифмы элементов в готовый тензор
@@ -107,6 +107,6 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarLn,
     {
-        self.try_map_into(output, ScalarLn::try_ln)
+        self.try_map_into(output, ScalarLn::try_ln, T::LN_WRITE)
     }
 }

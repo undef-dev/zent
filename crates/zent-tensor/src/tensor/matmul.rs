@@ -2,11 +2,13 @@
 // Copyright (c) 2026 Denis Plyasunov and other Zent contributors.
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 
+mod cpu;
+
 use super::{Tensor, TensorError};
 use crate::{Scalar, ScalarAdd, ScalarMul, Shape, Storage, Strides};
 
 impl<T: Copy> Tensor<T> {
-    /// Возвращает новый тензор с произведением двух матриц
+    /// Возвращает произведение матриц `[rows, inner]` и `[inner, cols]` в новом тензоре `[rows, cols]`
     pub fn try_matmul(&self, rhs: &Self) -> Result<Self, TensorError>
     where
         T: Scalar + ScalarMul + ScalarAdd,
@@ -25,28 +27,17 @@ impl<T: Copy> Tensor<T> {
 
         let shape = Shape::new(vec![rows, cols])?;
         let strides = Strides::from_shape(&shape)?;
+
+        // Резервируем место для всего результата
         let mut values = Self::reserve_buffer(shape.numel())?;
 
-        // При cols == 0 результат пуст, поэтому деление на cols не выполняется
-        (0..shape.numel()).try_for_each(|index| {
-            let row = index / cols;
-            let col = index % cols;
-
-            let value = (0..inner)
-                .try_fold(T::ZERO, |accumulator, position| {
-                    // Строку левой матрицы читаем подряд, столбец правой с шагом cols
-                    let left_index = row * inner + position;
-                    let right_index = position * cols + col;
-                    let product =
-                        self.as_slice()[left_index].try_mul(rhs.as_slice()[right_index])?;
-
-                    accumulator.try_add(product)
-                })
-                .map_err(|source| TensorError::Arithmetic { index, source })?;
-
-            values.push(value);
-            Ok::<(), TensorError>(())
-        })?;
+        if inner == 0 {
+            // Сумма без слагаемых равна нулю, поэтому для форм [2, 0] и [0, 3] получаем шесть нулей
+            values.resize_with(shape.numel(), || T::ZERO);
+        } else if shape.numel() != 0 {
+            // Для непустого результата выбираем порядок обхода по числу столбцов
+            cpu::multiply(self.as_slice(), rhs.as_slice(), inner, cols, &mut values)?;
+        }
 
         Ok(Self {
             shape,

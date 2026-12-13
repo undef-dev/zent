@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Denis Plyasunov and other Zent contributors.
 // SPDX-License-Identifier: BSD-2-Clause-Patent
 
-use super::{Tensor, TensorError};
+use super::{Tensor, TensorError, map::Check};
 use crate::{ScalarAdd, ScalarDiv, ScalarMul, ScalarSub};
 
 /// Поэлементные операции с согласованием форм
@@ -20,7 +20,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarAdd,
     {
-        self.try_zip_map_assign(rhs, |left, right| left.try_add(right))
+        self.try_zip_map_assign(rhs, T::try_add, T::ADD_WRITE, Check::Row)
     }
 
     /// Записывает поэлементную сумму в готовый тензор
@@ -28,7 +28,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarAdd,
     {
-        self.try_zip_map_into(rhs, output, |left, right| left.try_add(right))
+        self.try_zip_map_into(rhs, output, T::try_add, T::ADD_WRITE, Check::Row)
     }
 
     /// Возвращает новый тензор с поэлементной разностью
@@ -44,7 +44,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarSub,
     {
-        self.try_zip_map_assign(rhs, |left, right| left.try_sub(right))
+        self.try_zip_map_assign(rhs, T::try_sub, T::SUB_WRITE, Check::Row)
     }
 
     /// Записывает поэлементную разность в готовый тензор
@@ -52,7 +52,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarSub,
     {
-        self.try_zip_map_into(rhs, output, |left, right| left.try_sub(right))
+        self.try_zip_map_into(rhs, output, T::try_sub, T::SUB_WRITE, Check::Row)
     }
 
     /// Возвращает новый тензор с поэлементным произведением
@@ -68,7 +68,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarMul,
     {
-        self.try_zip_map_assign(rhs, |left, right| left.try_mul(right))
+        self.try_zip_map_assign(rhs, T::try_mul, T::MUL_WRITE, Check::Row)
     }
 
     /// Записывает поэлементное произведение в готовый тензор
@@ -76,7 +76,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarMul,
     {
-        self.try_zip_map_into(rhs, output, |left, right| left.try_mul(right))
+        self.try_zip_map_into(rhs, output, T::try_mul, T::MUL_WRITE, Check::Row)
     }
 
     /// Возвращает новый тензор с поэлементным частным
@@ -92,7 +92,7 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarDiv,
     {
-        self.try_zip_map_assign(rhs, |left, right| left.try_div(right))
+        self.try_zip_map_assign(rhs, T::try_div, T::DIV_WRITE, Check::Element)
     }
 
     /// Записывает поэлементное частное в готовый тензор
@@ -100,6 +100,6 @@ impl<T: Copy> Tensor<T> {
     where
         T: ScalarDiv,
     {
-        self.try_zip_map_into(rhs, output, |left, right| left.try_div(right))
+        self.try_zip_map_into(rhs, output, T::try_div, T::DIV_WRITE, Check::Element)
     }
 }
