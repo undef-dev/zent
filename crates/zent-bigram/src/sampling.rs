@@ -42,7 +42,11 @@ pub fn sample_index(probabilities: &[f64], random: f64) -> Result<usize, Samplin
         }
     }
 
-    Ok(probabilities.len() - 1)
+    // Если сумма округлилась вниз, остаток достаётся последнему возможному исходу
+    probabilities
+        .iter()
+        .rposition(|&value| value > 0.0)
+        .ok_or(SamplingError::InvalidProbabilitySum(sum))
 }
 
 /// Ошибка выборки

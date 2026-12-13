@@ -15,8 +15,6 @@ mod scalar;
 mod unary;
 mod view;
 
-use std::iter::repeat_with;
-
 use crate::{Scalar, Shape, Storage, Strides};
 
 pub use error::TensorError;
@@ -60,12 +58,14 @@ impl<T> Tensor<T> {
         F: FnMut() -> T,
     {
         let strides = Strides::from_shape(&shape)?;
-        let storage: Vec<_> = repeat_with(make_value).take(shape.numel()).collect();
+        let mut values = Self::reserve_buffer(shape.numel())?;
+
+        values.resize_with(shape.numel(), make_value);
 
         Ok(Self {
             shape,
             strides,
-            storage: Storage::from_vec(storage),
+            storage: Storage::from_vec(values),
         })
     }
 
@@ -104,6 +104,20 @@ impl<T> Tensor<T> {
         self.storage.as_mut_slice()
     }
 
+    /// Резервирует память для элементов до начала вычислений
+    fn reserve_buffer(elements: usize) -> Result<Vec<T>, TensorError> {
+        let mut values = Vec::new();
+
+        values
+            .try_reserve_exact(elements)
+            .map_err(|_| TensorError::BufferReservationFailed {
+                elements,
+                element_size: size_of::<T>(),
+            })?;
+
+        Ok(values)
+    }
+
     /// Возвращает ошибку, если формы тензоров различаются
     fn ensure_same_shape<U>(&self, rhs: &Tensor<U>) -> Result<(), TensorError> {
         if self.shape() != rhs.shape() {
@@ -119,13 +133,11 @@ impl<T> Tensor<T> {
 impl<T: Scalar> Tensor<T> {
     /// Создаёт тензор заданной формы, заполненный нулями
     pub fn zeros(shape: Shape) -> Result<Self, TensorError> {
-        let values = vec![T::ZERO; shape.numel()];
-        Self::new(shape, Storage::from_vec(values))
+        Self::from_fn(shape, || T::ZERO)
     }
 
     /// Создаёт тензор заданной формы, заполненный единицами
     pub fn ones(shape: Shape) -> Result<Self, TensorError> {
-        let values = vec![T::ONE; shape.numel()];
-        Self::new(shape, Storage::from_vec(values))
+        Self::from_fn(shape, || T::ONE)
     }
 }

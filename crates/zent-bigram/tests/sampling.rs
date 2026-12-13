@@ -14,6 +14,11 @@ fn intervals() {
         );
     }
     assert_eq!(sample_index(&[0.0, 1.0], 0.0), Ok(1));
+
+    // Сумма шести долей округляется до ближайшего числа ниже единицы
+    let mut probabilities = [1.0 / 6.0; 8];
+    probabilities[6..].fill(0.0);
+    assert_eq!(sample_index(&probabilities, 1.0_f64.next_down()), Ok(5));
 }
 
 #[test]

@@ -71,4 +71,14 @@ fn bounds() {
         left.try_matmul(&right).unwrap_err(),
         TensorError::Shape(ShapeError::NumelOverflow)
     );
+
+    // Число элементов помещается в usize, размер буфера в байтах недопустим
+    let right = Tensor::zeros(Shape::new(vec![0, 1]).unwrap()).unwrap();
+    assert_eq!(
+        left.try_matmul(&right).unwrap_err(),
+        TensorError::BufferReservationFailed {
+            elements: usize::MAX,
+            element_size: size_of::<i32>(),
+        }
+    );
 }

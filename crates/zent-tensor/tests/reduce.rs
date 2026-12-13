@@ -67,6 +67,12 @@ fn bounds() {
         TensorError::AxisOutOfBounds { axis: 3, rank: 3 }
     );
 
+    let wide = Tensor::<i32>::zeros(Shape::new(vec![usize::MAX, 0]).unwrap()).unwrap();
+    assert!(matches!(
+        wide.try_sum_axis(1, false),
+        Err(TensorError::BufferReservationFailed { .. })
+    ));
+
     let input =
         Tensor::from_vec(Shape::new(vec![2, 2]).unwrap(), vec![1_i8, 2, i8::MAX, 1]).unwrap();
     assert_eq!(

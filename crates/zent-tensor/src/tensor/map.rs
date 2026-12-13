@@ -14,7 +14,7 @@ impl<T: Copy> Tensor<T> {
     where
         F: FnMut(T) -> Result<T, ArithmeticError>,
     {
-        let mut values = Vec::with_capacity(self.numel());
+        let mut values = Self::reserve_buffer(self.numel())?;
 
         self.as_slice()
             .iter()
@@ -93,7 +93,7 @@ impl<T: Copy> Tensor<T> {
         let shape = broadcast_shape(self.shape(), rhs.shape())?;
         let left_strides = broadcast_strides(self.shape(), self.strides(), &shape);
         let right_strides = broadcast_strides(rhs.shape(), rhs.strides(), &shape);
-        let mut values = Vec::with_capacity(shape.numel());
+        let mut values = Self::reserve_buffer(shape.numel())?;
 
         BroadcastIndices::new(&shape, &left_strides, &right_strides)
             .enumerate()

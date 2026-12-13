@@ -108,7 +108,7 @@ impl<T: Copy> Tensor<T> {
         }
 
         let strides = Strides::from_shape(&shape)?;
-        let mut values = Vec::with_capacity(shape.numel());
+        let mut values = Self::reserve_buffer(shape.numel())?;
 
         // При stride == 0 результат пуст, поэтому деление на stride не выполняется
         (0..shape.numel()).try_for_each(|index| {

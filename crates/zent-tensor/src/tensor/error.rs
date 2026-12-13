@@ -30,6 +30,11 @@ pub enum TensorError {
     Shape(ShapeError),
     /// Для среднего, минимума или максимума нет элементов
     EmptyReduction,
+    /// Не удалось зарезервировать буфер для элементов тензора
+    BufferReservationFailed {
+        elements: usize,
+        element_size: usize,
+    },
 }
 
 impl From<StridesError> for TensorError {
@@ -64,6 +69,16 @@ impl fmt::Display for TensorError {
 
             Self::EmptyReduction => {
                 write!(formatter, "cannot reduce an empty group")
+            }
+
+            Self::BufferReservationFailed {
+                elements,
+                element_size,
+            } => {
+                write!(
+                    formatter,
+                    "cannot reserve a buffer for {elements} elements of {element_size} bytes each"
+                )
             }
 
             Self::Arithmetic { index, .. } => {

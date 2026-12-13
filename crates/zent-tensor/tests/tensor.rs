@@ -36,6 +36,17 @@ fn constructor_errors() {
             actual: 1,
         })
     );
+
+    // Резервирование должно завершиться до первого вызова генератора
+    let elements = isize::MAX as usize / size_of::<i32>() + 1;
+    let result = Tensor::<i32>::from_fn(shape(&[elements]), || unreachable!());
+    assert_eq!(
+        result.unwrap_err(),
+        TensorError::BufferReservationFailed {
+            elements,
+            element_size: size_of::<i32>(),
+        }
+    );
 }
 
 #[test]

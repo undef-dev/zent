@@ -186,7 +186,7 @@ impl<'a, T> TensorView<'a, T> {
         T: Clone,
     {
         let numel = self.shape.numel();
-        let mut values = Vec::with_capacity(numel);
+        let mut values = Tensor::<T>::reserve_buffer(numel).ok()?;
         let mut coords = vec![0; self.shape.rank()];
 
         for _ in 0..numel {

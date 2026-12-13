@@ -25,7 +25,7 @@ impl<T: Copy> Tensor<T> {
 
         let shape = Shape::new(vec![rows, cols])?;
         let strides = Strides::from_shape(&shape)?;
-        let mut values = Vec::with_capacity(shape.numel());
+        let mut values = Self::reserve_buffer(shape.numel())?;
 
         // При cols == 0 результат пуст, поэтому деление на cols не выполняется
         (0..shape.numel()).try_for_each(|index| {
