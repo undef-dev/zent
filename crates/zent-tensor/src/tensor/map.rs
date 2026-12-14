@@ -90,6 +90,7 @@ impl<T: Copy> Tensor<T> {
     }
 
     /// Проверяет унарную операцию до первого изменения буфера
+    #[inline(never)]
     fn validate_map(
         &self,
         mut operation: impl FnMut(T) -> Result<T, ArithmeticError>,
@@ -114,6 +115,7 @@ impl<T: Copy> Tensor<T> {
     }
 
     /// Меняет элементы на месте, сохраняя исходные значения при ошибке
+    #[inline]
     pub(super) fn try_map_assign(
         &mut self,
         mut operation: impl FnMut(T) -> Result<T, ArithmeticError>,
@@ -133,6 +135,7 @@ impl<T: Copy> Tensor<T> {
     }
 
     /// Записывает результат в готовый тензор той же формы
+    #[inline]
     pub(super) fn try_map_into(
         &self,
         output: &mut Self,
@@ -218,6 +221,7 @@ impl<T: Copy> Tensor<T> {
     }
 
     /// Меняет элементы по парам без изменения формы левого тензора
+    #[inline]
     pub(super) fn try_zip_map_assign<U: Copy>(
         &mut self,
         rhs: &Tensor<U>,
@@ -258,6 +262,7 @@ impl<T: Copy> Tensor<T> {
     }
 
     /// Записывает результат парных операций в готовый тензор
+    #[inline]
     pub(super) fn try_zip_map_into<U: Copy>(
         &self,
         rhs: &Tensor<U>,
@@ -393,6 +398,7 @@ fn apply_row_assign<T: Copy, U: Copy>(
 }
 
 /// Записывает результат операции в отдельную строку, сохраняя оба входа
+#[inline]
 fn apply_row_into<T: Copy, U: Copy>(
     left_row: &[T],
     right_row: &[U],
