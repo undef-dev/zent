@@ -1,19 +1,21 @@
 [package]
 name = "zent-bigram"
-version = "0.2.1"
-description = "A character-level bigram language model and CLI"
+version = "0.3.0"
+description = "A character-level bigram language model"
 edition = "2024"
 license-file.workspace = true
 repository = "https://github.com/undef-dev/zent"
-default-run = "zent"
 
 [lib]
 name = "zent_bigram"
 path = "src/lib.rs"
 
-[[bin]]
-name = "zent"
-path = "src/main.rs"
+[[example]]
+name = "bigram_generate"
+test = true
 
 [dependencies]
 zent-random = { path = "../zent-random" }
+
+[dev-dependencies]
+zent-cli = { path = "../zent-cli" }

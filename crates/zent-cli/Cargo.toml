@@ -1,0 +1,11 @@
+[package]
+name = "zent-cli"
+version = "0.1.0"
+description = "Command-line argument parsing for Zent applications"
+edition = "2024"
+license-file.workspace = true
+repository = "https://github.com/undef-dev/zent"
+
+[lib]
+name = "zent_cli"
+path = "src/lib.rs"
