@@ -1,4 +1,3 @@
-Zent
 Copyright (c) 2026 Denis Plyasunov and other Zent contributors.
 
 BSD-2-Clause-Patent
