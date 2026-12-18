@@ -19,6 +19,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     let second = column.get(&[1]).ok_or("missing second element")?;
 
     println!("column.as_slice() = {:?}", column.as_slice());
+    println!(
+        "column shape = {:?}, strides = {:?}",
+        column.shape().dims(),
+        column.strides().as_slice()
+    );
     println!("column via get = [{first}, {second}]");
 
     // Оставляем два последних столбца и выводим выбранные значения построчно

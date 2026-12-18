@@ -13,6 +13,16 @@ pub struct TensorView<'a, T> {
 }
 
 impl<'a, T> TensorView<'a, T> {
+    /// Возвращает форму представления
+    pub fn shape(&self) -> &Shape {
+        &self.shape
+    }
+
+    /// Возвращает шаги представления в элементах исходного буфера
+    pub fn strides(&self) -> &Strides {
+        &self.strides
+    }
+
     /// Фиксирует координату `index` на оси `axis` и возвращает представление без этой оси
     pub fn select_axis(&self, axis: usize, index: usize) -> Option<Self> {
         // Если оси нет или index достигает её размера, вернём None
@@ -21,8 +31,7 @@ impl<'a, T> TensorView<'a, T> {
             return None;
         }
 
-        // Посчитем новое смещение по старым шагам:
-        // новое смещение = текущее смещение + index * шаг выбранной оси
+        // Отсчитываем шаги выбранной оси от начала текущего представления
         let new_offset = self
             .offset
             .checked_add(self.strides.as_slice().get(axis)?.checked_mul(index)?)?;
@@ -180,6 +189,56 @@ impl<'a, T> TensorView<'a, T> {
         })
     }
 
+    /// Перебирает позиции в исходном буфере, оставляя выбранную ось для обхода внутри группы
+    fn offsets(&self, axis: Option<usize>) -> impl Iterator<Item = usize> {
+        let dims = self.shape.dims();
+        let steps = self.strides.as_slice();
+        let mut coords = vec![0; dims.len()];
+        let mut offset = self.offset;
+        let mut done = self.shape.numel() == 0;
+
+        std::iter::from_fn(move || {
+            if done {
+                return None;
+            }
+
+            // Перебираем координаты справа налево, как разряды счётчика
+            let current = offset;
+            for i in (0..dims.len()).rev() {
+                if Some(i) == axis {
+                    continue;
+                }
+
+                if coords[i] + 1 < dims[i] {
+                    coords[i] += 1;
+                    offset += steps[i];
+                    return Some(current);
+                }
+
+                // При переносе влево возвращаемся к началу текущей оси
+                offset -= coords[i] * steps[i];
+                coords[i] = 0;
+            }
+
+            done = true;
+            Some(current)
+        })
+    }
+
+    /// Читает элементы в том порядке, в котором они попадут в плотную копию
+    pub(super) fn elements(&self) -> impl Iterator<Item = &'a T> {
+        self.offsets(None).map(|offset| &self.data[offset])
+    }
+
+    /// Перебирает группы по остальным осям и читает каждую с шагом выбранной оси
+    pub(super) fn groups(&self, axis: usize) -> impl Iterator<Item = impl Iterator<Item = &'a T>> {
+        let count = self.shape.dims()[axis];
+        let step = self.strides.as_slice()[axis];
+
+        self.offsets(Some(axis))
+            .map(move |start| (0..count).map(move |pos| &self.data[start + pos * step]))
+    }
+
     /// Копирует элементы в собственный плотный тензор в порядке обхода
     pub fn to_tensor(&self) -> Option<Tensor<T>>
     where
@@ -187,19 +246,11 @@ impl<'a, T> TensorView<'a, T> {
     {
         let numel = self.shape.numel();
         let mut values = Tensor::<T>::reserve_buffer(numel).ok()?;
-        let mut coords = vec![0; self.shape.rank()];
 
-        for _ in 0..numel {
-            values.push(self.get(&coords)?.clone());
-
-            // Последняя ось меняется первой, как в плотном тензоре
-            for (&dim, coord) in self.shape.dims().iter().zip(&mut coords).rev() {
-                *coord += 1;
-                if *coord < dim {
-                    break;
-                }
-                *coord = 0;
-            }
+        if let Some(data) = self.as_slice() {
+            values.extend_from_slice(data);
+        } else {
+            values.extend(self.elements().cloned());
         }
 
         Tensor::from_vec(self.shape.clone(), values).ok()
@@ -207,6 +258,7 @@ impl<'a, T> TensorView<'a, T> {
 }
 
 impl<T> Tensor<T> {
+    /// Заимствует все элементы тензора для чтения
     pub fn view(&self) -> TensorView<'_, T> {
         TensorView::<'_, T> {
             data: self.as_slice(), // Срез всех значений

@@ -18,6 +18,10 @@ Zent - экспериментальный фреймворк машинного 
   Показывает переходы между символами `a` и `b` и генерирует продолжение `bababa`
 - `cargo run -p zent-tensor --example tensor_view`\
   Показывает, как прочитать строку и столбец матрицы без копирования данных
+- `cargo run -p zent-tensor --example tensor_view_sum`\
+  Сравнивает суммы строк после перестановки осей на представлении и его плотной копии
+- `cargo run -p zent-tensor --release --example tensor_view_copy`\
+  Показывает, сколько памяти занимают элементы копии и когда её выгодно использовать повторно
 - `cargo run -p zent-tensor --example tensor_matmul`\
   Вычисляет выходы линейного слоя для двух объектов через умножение матриц и прибавление смещения
 - `cargo run -p zent-quant --example quant_linear`\
